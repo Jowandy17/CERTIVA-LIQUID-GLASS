@@ -1,23 +1,34 @@
-name: CERTIVA LIQUID GLASS
+name: CERTIVA LIQUID GLASS BUILD
+
 on:
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
-      - name: Build iOS arm64 test library
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install Theos
+        uses: Randomblock1/theos-action@v1
+
+      - name: Compile tweak
+        run: make
+
+      - name: Prepare dylib artifact
         run: |
-          cat > CertivaLiquidGlass.c <<'EOF'
-          __attribute__((visibility("default")))
-          const char *certiva_liquid_glass_version(void) {
-              return "CERTIVA LIQUID GLASS 1.0";
-          }
-          EOF
-          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          clang -dynamiclib -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 CertivaLiquidGlass.c -o CERTIVA_LIQUID_GLASS.dylib
-      - uses: actions/upload-artifact@v4
+          DYLIB=$(find .theos -type f -name 'CertivaLiquidGlass.dylib' -print -quit)
+          test -n "$DYLIB"
+          cp "$DYLIB" CERTIVA_LIQUID_GLASS.dylib
+
+      - name: Upload dylib
+        uses: actions/upload-artifact@v4
         with:
           name: CERTIVA-LIQUID-GLASS-DYLIB
           path: CERTIVA_LIQUID_GLASS.dylib
