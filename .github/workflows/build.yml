@@ -21,30 +21,24 @@ jobs:
       - name: Install Theos
         uses: Randomblock1/theos-action@v1
 
-      - name: Clean previous build
+      - name: Clean build
         run: make clean
 
       - name: Compile tweak
         run: make FINALPACKAGE=1
 
-      - name: Prepare dylib artifact
+      - name: Prepare dylib
         shell: bash
         run: |
           set -e
-
           DYLIB="$(find .theos -type f -name '*.dylib' -print -quit)"
-
           if [ -z "$DYLIB" ]; then
-            echo "ERROR: No se encontró ningún archivo dylib."
-            echo "Archivos encontrados:"
+            echo "ERROR: No se encontró el dylib"
             find .theos -type f || true
             exit 1
           fi
-
-          echo "Archivo encontrado: $DYLIB"
-
+          echo "Encontrado: $DYLIB"
           cp "$DYLIB" CERTIVA_LIQUID_GLASS.dylib
-
           ls -lh CERTIVA_LIQUID_GLASS.dylib
 
       - name: Upload dylib
