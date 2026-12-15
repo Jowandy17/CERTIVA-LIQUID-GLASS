@@ -1,0 +1,23 @@
+name: CERTIVA LIQUID GLASS
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Build iOS arm64 test library
+        run: |
+          cat > CertivaLiquidGlass.c <<'EOF'
+          __attribute__((visibility("default")))
+          const char *certiva_liquid_glass_version(void) {
+              return "CERTIVA LIQUID GLASS 1.0";
+          }
+          EOF
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang -dynamiclib -arch arm64 -isysroot "$SDK" -miphoneos-version-min=15.0 CertivaLiquidGlass.c -o CERTIVA_LIQUID_GLASS.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CERTIVA-LIQUID-GLASS-DYLIB
+          path: CERTIVA_LIQUID_GLASS.dylib
