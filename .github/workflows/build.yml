@@ -23,15 +23,9 @@ jobs:
 
       - name: Prepare dylib artifact
         run: |
-DYLIB="$(find .theos -type f -name '*.dylib' -print -quit)"
-if [ -z "$DYLIB" ]; then
-  echo "ERROR: No se encontró ningún archivo dylib"
-  find .theos -type f
-  exit 1
-fi
-
-cp "$DYLIB" CERTIVA_LIQUID_GLASS.dylib
-          
+          DYLIB=$(find .theos -type f -name 'CertivaLiquidGlass.dylib' -print -quit)
+          test -n "$DYLIB"
+          cp "$DYLIB" CERTIVA_LIQUID_GLASS.dylib
 
       - name: Upload dylib
         uses: actions/upload-artifact@v4
